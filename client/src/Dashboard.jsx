@@ -232,7 +232,12 @@ export default function Dashboard({ user, onLogout }) {
           )}
         </section>
       </div>
-      <p className="muted" style={{ fontSize: '.8rem', textAlign: 'center' }}>Colour bands are a visual guide only, not medical advice.</p>
+      <footer className={`foot ${rz}`} style={{ '--i': 5 }}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.6" /><path d="M8 7.4v3.6" /><circle cx="8" cy="5" r=".5" fill="currentColor" />
+        </svg>
+        <p><strong>For personal tracking only.</strong> The 70–180 mg/dl range is a general reference, not a personal target or medical advice. Follow the targets and guidance from your doctor.</p>
+      </footer>
 
       {modal && (
         <ReadingModal
