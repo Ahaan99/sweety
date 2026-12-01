@@ -12,9 +12,28 @@ const pad = (n) => String(n).padStart(2, '0');
 export const todayStr = (d = new Date()) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export const isRealDate = (s) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(s || '') &&
-  new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+/** True only for a 'YYYY-MM-DD' string that names a day that exists. */
+export function isRealDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+export const isSlot = (slot) => typeof slot === 'string' && Object.hasOwn(SLOTS, slot);
+
+export function duplicateSlotMessage(slot) {
+  const label = SLOTS[slot];
+  const article = /^[aeiou]/i.test(label) ? 'an' : 'a';
+  return `You already have ${article} ${label} reading for this date.`;
+}
+
+// Accepts a whole JSON number or a string of plain digits. Rejects "1e2", "0x64", arrays and booleans.
+function parseValue(value) {
+  if (typeof value === 'number') return Number.isInteger(value) ? value : NaN;
+  if (typeof value === 'string' && /^\d{1,4}$/.test(value.trim())) return Number(value.trim());
+  return NaN;
+}
 
 const fail = (field, message) => ({ ok: false, field, message });
 
@@ -26,19 +45,15 @@ export function validateReading({ date, slot, value }, others = [], today = toda
   if (value === undefined || value === null || String(value).trim() === '') {
     return fail('value', 'Please enter a glucose value.');
   }
-  const n = Number(value);
+  const n = parseValue(value);
   if (!Number.isInteger(n) || n < 40 || n > 600) {
     return fail('value', 'Value must be between 40 and 600 mg/dl.');
   }
   if (!isRealDate(date)) return fail('date', 'Please choose a valid date.');
   if (date > today) return fail('date', 'Date cannot be in the future.');
-  if (!SLOTS[slot]) return fail('slot', 'Please choose a time slot.');
+  if (!isSlot(slot)) return fail('slot', 'Please choose a time slot.');
   if (others.length >= MAX_PER_DAY) return fail('date', 'You can add only 4 readings per day.');
-  if (others.some((r) => r.slot === slot)) {
-    const label = SLOTS[slot];
-    const article = /^[aeiou]/i.test(label) ? 'an' : 'a';
-    return fail('slot', `You already have ${article} ${label} reading for this date.`);
-  }
+  if (others.some((r) => r.slot === slot)) return fail('slot', duplicateSlotMessage(slot));
   return { ok: true, value: n };
 }
 

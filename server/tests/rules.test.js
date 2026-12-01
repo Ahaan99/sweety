@@ -1,17 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateReading, reportRanges, summarize, resolveToday } from '../src/rules.js';
+import { validateReading, reportRanges, summarize, resolveToday, isRealDate, isSlot } from '../src/rules.js';
 
 const today = '2026-10-15';
 const ok = { date: '2026-10-15', slot: 'lunch', value: 120 };
 
 test('accepts a valid reading', () => {
   assert.equal(validateReading(ok, [], today).ok, true);
+  assert.equal(validateReading({ ...ok, value: '120' }, [], today).value, 120); // digits typed into the form
 });
 
 test('value is required', () => {
-  const r = validateReading({ ...ok, value: '' }, [], today);
-  assert.equal(r.message, 'Please enter a glucose value.');
+  for (const value of ['', '   ', null, undefined]) {
+    assert.equal(validateReading({ ...ok, value }, [], today).message, 'Please enter a glucose value.');
+  }
 });
 
 test('value must be a whole number between 40 and 600', () => {
@@ -22,9 +24,17 @@ test('value must be a whole number between 40 and 600', () => {
   assert.equal(validateReading({ ...ok, value: 600 }, [], today).ok, true);
 });
 
+test('value must be a plain number, not something that merely converts to one', () => {
+  for (const value of ['1e2', '0x64', '100.0', '+100', [100], true, { n: 100 }, Infinity]) {
+    assert.equal(validateReading({ ...ok, value }, [], today).message, 'Value must be between 40 and 600 mg/dl.');
+  }
+});
+
 test('one reading per slot per day', () => {
   const r = validateReading(ok, [{ slot: 'lunch' }], today);
   assert.equal(r.message, 'You already have an After lunch reading for this date.');
+  const m = validateReading({ ...ok, slot: 'morning' }, [{ slot: 'morning' }], today);
+  assert.equal(m.message, 'You already have a Morning (fasting) reading for this date.');
 });
 
 test('maximum 4 readings per day', () => {
@@ -35,6 +45,21 @@ test('maximum 4 readings per day', () => {
 test('date cannot be in the future', () => {
   const r = validateReading({ ...ok, date: '2026-10-16' }, [], today);
   assert.equal(r.message, 'Date cannot be in the future.');
+});
+
+test('date must be a real calendar day', () => {
+  for (const date of ['2026-13-01', '2026-02-30', '2025-02-29', '2026-1-5', 'not-a-date', '', null, 20261015, ['2026-10-15']]) {
+    assert.equal(isRealDate(date), false);
+    assert.equal(validateReading({ ...ok, date }, [], today).message, 'Please choose a valid date.');
+  }
+  assert.equal(isRealDate('2024-02-29'), true);
+});
+
+test('slot must be one of the four known slots', () => {
+  for (const slot of ['constructor', 'toString', '__proto__', 'LUNCH', '', null, ['lunch']]) {
+    assert.equal(isSlot(slot), false);
+    assert.equal(validateReading({ ...ok, slot }, [], today).message, 'Please choose a time slot.');
+  }
 });
 
 test('report ranges match the brief (selected 15 Oct 2026)', () => {
@@ -62,5 +87,6 @@ test('client date is trusted only within one day of the server date', () => {
   assert.equal(resolveToday('2026-10-14', now), '2026-10-14');
   assert.equal(resolveToday('2026-12-31', now), '2026-10-15'); // too far: ignored
   assert.equal(resolveToday('nonsense', now), '2026-10-15');
+  assert.equal(resolveToday('2026-13-45', now), '2026-10-15');
   assert.equal(resolveToday(undefined, now), '2026-10-15');
 });

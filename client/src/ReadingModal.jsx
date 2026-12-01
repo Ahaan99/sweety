@@ -12,7 +12,8 @@ export default function ReadingModal({ initial, onClose, onSaved }) {
   // Quick checks for instant feedback. The server enforces every rule again.
   function check() {
     if (String(form.value).trim() === '') return 'Please enter a glucose value.';
-    const n = Number(form.value);
+    const typed = String(form.value).trim();
+    const n = /^\d+$/.test(typed) ? Number(typed) : NaN; // digits only, the same rule the server applies
     if (!Number.isInteger(n) || n < 40 || n > 600) return 'Value must be between 40 and 600 mg/dl.';
     if (form.date > todayStr()) return 'Date cannot be in the future.';
     return '';

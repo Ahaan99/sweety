@@ -1,26 +1,37 @@
+# Secrets come from .env in this folder. Create it with:  cd server && npm run setup
+#
 # docker compose up -d db        -> only PostgreSQL (run server and client locally)
 # docker compose up -d --build   -> PostgreSQL + API on http://localhost:4000
+#
+# Both ports are published on 127.0.0.1 only, so nothing is reachable from the network.
 services:
   db:
     image: postgres:16
     environment:
       POSTGRES_USER: sweety
-      POSTGRES_PASSWORD: sweety
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (run "npm run setup" in server/)}
       POSTGRES_DB: sweety
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sweety"]
+      test: ["CMD-SHELL", "pg_isready -U sweety -d sweety"]
       interval: 3s
       retries: 10
   api:
     build: ./server
     environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
       PORT: 4000
-      DATABASE_URL: postgres://sweety:sweety@db:5432/sweety
-      JWT_SECRET: change-me-for-anything-beyond-local-use
-      CLIENT_ORIGIN: http://localhost:5173
-    ports: ["4000:4000"]
+      DATABASE_URL: postgres://sweety:${POSTGRES_PASSWORD}@db:5432/sweety
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (run "npm run setup" in server/)}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:5173}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    ports: ["127.0.0.1:4000:4000"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     depends_on:
       db: { condition: service_healthy }
 volumes:

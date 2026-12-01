@@ -141,7 +141,6 @@ export default function Auth({ onAuth }) {
         <button className={`btn pri ${busy ? 'busy' : ''}`} disabled={busy}>
           <span className="m0">Log in</span><span className="m1">Create account</span>
         </button>
-        <button type="button" className="lnk dm" onClick={() => setForm({ ...form, email: 'demo@sweety.app', password: 'Demo@1234' })}>Use the demo account</button>
         <p className="auth-footnote">A clearer picture of your day, one reading at a time.</p>
       </form>
     </main>

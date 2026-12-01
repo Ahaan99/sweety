@@ -5,3 +5,6 @@ import pg from 'pg';
 pg.types.setTypeParser(1082, (v) => v);
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+// Without a listener, an error on an idle connection (e.g. the database restarting) would crash the process.
+pool.on('error', (err) => console.error('Unexpected database connection error:', err.message));
