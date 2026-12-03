@@ -11,7 +11,8 @@
     "dev": "node --watch src/index.js",
     "test": "node --test",
     "setup": "node scripts/setup-env.js",
-    "db:init": "node scripts/init-db.js"
+    "db:init": "node scripts/init-db.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
