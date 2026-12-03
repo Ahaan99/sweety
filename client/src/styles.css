@@ -93,8 +93,42 @@ input:focus,select:focus{border-color:var(--ok)}
 .ringw{position:relative;width:128px;height:128px}.ring{width:100%;height:100%}
 .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rc b{font:500 2rem var(--serif);line-height:1}.rc span{font-size:.7rem;color:var(--muted)}
 .arc.anim{animation:draw 1.2s cubic-bezier(.2,.7,.2,1) both}@keyframes draw{from{stroke-dasharray:0 400}}
-.chart{width:100%;height:auto;display:block}.chart text{font:600 11px var(--sans);fill:var(--muted)}
-.chart circle{transition:r .15s}.chart circle:hover{r:7}
+.tc{display:grid;gap:1.15rem;min-width:0}
+.tsum{display:flex;flex-wrap:wrap;gap:.8rem 2.2rem;margin:0}
+.tsum dt{font-size:.8rem;font-weight:600;color:var(--muted)}
+.tsum dd{margin:.1rem 0 0;font:500 2rem var(--serif);line-height:1.1}
+.tsum small{font:500 .75rem var(--sans);color:var(--muted);margin-left:.35rem}
+.tplot{position:relative;min-width:0;border-radius:12px;touch-action:pan-y;cursor:crosshair}
+.tplot svg{display:block;width:100%;overflow:visible}
+.tplot text{font:600 11px var(--sans);fill:var(--muted)}
+.tplot .tp-on{fill:var(--text);font-weight:700}.tplot .tp-later{opacity:.5}
+.tplot .tp-bl{fill:var(--ok);font-weight:700}
+.tplot .tp-val{fill:var(--text);font-size:12px;font-weight:700}
+.tp-grid{stroke:var(--line)}.tp-axis{stroke:var(--muted);opacity:.4}
+.tp-band{fill:var(--ok);opacity:.09}.tp-edge{stroke:var(--ok);opacity:.4;stroke-dasharray:3 4}
+.tp-sel{fill:var(--text);opacity:.05}
+.tp-ln{fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;opacity:.75}
+.tp-ln.tp-gap{stroke-width:1.5;stroke-dasharray:1 5;opacity:.4}
+.tp-wick{stroke:var(--muted);stroke-linecap:round;opacity:.55}
+.tp-dot{fill:var(--c)}
+.tp-avg{fill:var(--c);stroke:var(--bg);transition:r .15s}
+.tp-guide{stroke:var(--text);opacity:.28;stroke-dasharray:2 3}
+.tp-day{animation:fadeup .5s var(--e) backwards;animation-delay:calc(var(--n,0)*28ms)}
+.ttip{position:absolute;z-index:2;width:200px;padding:.7rem .85rem;display:grid;gap:.45rem;border-radius:12px;font-size:.8rem;background:var(--modal);border:1px solid var(--line);box-shadow:0 16px 32px -18px var(--shadow);pointer-events:none;animation:fadeup .18s var(--e);transition:left .12s var(--e)}
+.ttip.flat{position:static;width:auto;background:var(--field);box-shadow:none;transition:none}
+.ttip>b{font-weight:700}
+.ttip ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.ttip li,.ttip p{display:flex;align-items:center;gap:.45rem;color:var(--muted)}
+.ttip li i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.ttip li b,.ttip p b{margin-left:auto;color:var(--text);font-weight:700}
+.ttip p{padding-top:.45rem;border-top:1px solid var(--line)}
+.tkey{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.78rem;color:var(--muted)}
+.tkey li{display:flex;align-items:center;gap:.45rem}.tkey i{flex:none}
+.k-avg{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.k-wick{width:2px;height:12px;margin:0 3px;border-radius:2px;background:var(--muted);opacity:.6}
+.k-band{width:14px;height:9px;border-radius:3px;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.k-gap{width:16px;border-top:2px dotted var(--muted)}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .scrim{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:1rem;background:rgba(8,12,28,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .modal{width:min(440px,100%);padding:1.8rem;display:grid;gap:1.05rem;background:var(--modal)}
 .modal h2{font-size:2rem}
